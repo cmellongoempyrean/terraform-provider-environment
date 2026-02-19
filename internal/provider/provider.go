@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
+	"github.com/hashicorp/terraform-plugin-framework/ephemeral"
 	"github.com/hashicorp/terraform-plugin-framework/provider"
 	"github.com/hashicorp/terraform-plugin-framework/provider/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -11,6 +12,7 @@ import (
 
 // Ensure the implementation satisfies the provider.Provider interface.
 var _ provider.Provider = &environmentProvider{}
+var _ provider.ProviderWithEphemeralResources = &environmentProvider{}
 
 // environmentProvider implements the provider.Provider interface and is the
 // root structure used to interface with the terraform plugin framework.
@@ -59,6 +61,12 @@ func (p *environmentProvider) DataSources(ctx context.Context) []func() datasour
 // Resources defines the resources implemented in the provider.
 func (p *environmentProvider) Resources(ctx context.Context) []func() resource.Resource {
 	return nil
+}
+
+func (p *environmentProvider) EphemeralResources(ctx context.Context) []func() ephemeral.EphemeralResource {
+	return []func() ephemeral.EphemeralResource{
+		NewVariableEphemeralResource,
+	}
 }
 
 // New creates a new environmentProvider.
